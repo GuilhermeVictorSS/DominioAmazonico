@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flora do Domínio Amazônico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="forIndex.css" rel="stylesheet" type="text/css">
+</head>
+  <style>
+    body {
+      background-color: rgb(224, 226, 118);
+      color: #003800;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .font-script {
+      font-family: 'Caveat', cursive;
+    }
+    .bg-verde-fundo {
+      background-color: rgb(143, 207, 69);
+    }
+    .bg-verde-fundo-suave {
+      background-color: rgba(143, 207, 69, 0.35);
+    }
+    .bg-verde-fundo-card {
+      background-color: rgba(143, 207, 69, 0.85);
+    }
+    .bg-amarelo-fundo {
+      background-color: rgb(224, 226, 118);
+    }
+    .bg-verde-contraste {
+      background-color: #003800;
+    }
+    .text-verde-contraste {
+      color: #003800;
+    }
+    .border-verde-contraste {
+      border-color: #003800;
+    }
+    .hero-banner {
+      background: linear-gradient(180deg, rgba(0, 56, 0, 0.6) 0%, rgba(143, 207, 69, 0.8) 100%), url('https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?q=80&w=1600&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 25px rgba(0, 56, 0, 0.3);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 56, 0, 0.1);
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #003800;
+      border-radius: 10px;
+    }
+  </style>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <div>
+    <header class="hero-banner text-white pt-16 pb-24 px-4 text-center relative border-b-8 border-verde-contraste shadow-2xl">
+      <div class="max-w-5xl mx-auto flex flex-col items-center">
+        <span class="text-3xl md:text-5xl font-script text-yellow-300 drop-shadow-md mb-2 block">
+          Flora do Domínio
+        </span>
+        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tight drop-shadow-lg text-white mb-4">
+          Amazônico
+        </h1>
+        <p class="text-xl md:text-3xl font-script text-green-100 max-w-2xl drop-shadow">
+          A Maior Biodiversidade Vegetal do Mundo
+        </p>
+
+        <div class="w-full mt-12 px-2">
+          <div class="flex gap-4 overflow-x-auto pb-6 pt-2 px-2 custom-scrollbar justify-start md:justify-center">
+            
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=80&w=400&auto=format&fit=crop" alt="Vitória-Régia" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Vitória-Régia</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Planta Aquática</p>
+            </div>
+
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?q=80&w=400&auto=format&fit=crop" alt="Castanheira-do-Pará" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Castanheira</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Terra Firme</p>
+            </div>
+
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?q=80&w=400&auto=format&fit=crop" alt="Seringueira" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Seringueira</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Mata de Várzea</p>
+            </div>
+
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?q=80&w=400&auto=format&fit=crop" alt="Açaí" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Açaí</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Palmeira Nativa</p>
+            </div>
+
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?q=80&w=400&auto=format&fit=crop" alt="Guaraná" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Guaraná</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Trepadeira Nativa</p>
+            </div>
+
+            <div class="card-hover flex-none w-44 md:w-52 bg-verde-fundo-card rounded-2xl p-3 border-2 border-verde-contraste shadow-xl text-verde-contraste">
+              <div class="h-32 rounded-xl overflow-hidden mb-3 border border-verde-contraste">
+                <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=400&auto=format&fit=crop" alt="Sumaúma" class="w-full h-full object-cover">
+              </div>
+              <h3 class="font-extrabold text-lg leading-tight">Sumaúma</h3>
+              <p class="text-xs font-semibold mt-1 opacity-90">Gigante da Floresta</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto my-12 px-4 space-y-12">
+
+      <section class="bg-verde-fundo p-8 md:p-12 rounded-3xl border-4 border-verde-contraste shadow-xl">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <div class="w-full md:w-1/2 flex justify-center">
+            <div class="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-8 border-verde-contraste shadow-2xl">
+              <img src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?q=80&w=800&auto=format&fit=crop" alt="Estratificação Vegetal" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="w-full md:w-1/2 space-y-4">
+            <h2 class="text-3xl md:text-4xl font-black text-verde-contraste">A Estrutura da Vegetação</h2>
+            <div class="h-2 w-24 bg-verde-contraste rounded-full"></div>
+            <p class="text-base md:text-lg font-medium leading-relaxed">
+              A flora do Domínio Morfoclimático Amazônico é predominantemente densa, latifoliada e perenifólia. O ecossistema se divide em três estratos principais conforme a proximidade dos rios e o nível de inundação do solo:
+            </p>
+            <ul class="space-y-2 font-semibold text-sm md:text-base">
+              <li class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-verde-contraste inline-block"></span>
+                <strong>Mata de Igapó:</strong> Terrenos baixos e constantemente inundados.
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-verde-contraste inline-block"></span>
+                <strong>Mata de Várzea:</strong> Regiões sujeitas a inundações periódicas.
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-verde-contraste inline-block"></span>
+                <strong>Mata de Terra Firme:</strong> Áreas elevadas e livres de inundações.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-amarelo-fundo p-8 md:p-12 rounded-3xl border-4 border-verde-contraste shadow-xl">
+        <div class="flex flex-col md:flex-row-reverse items-center gap-8">
+          <div class="w-full md:w-1/2 flex justify-center">
+            <div class="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-8 border-verde-contraste shadow-2xl">
+              <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=80&w=800&auto=format&fit=crop" alt="A Símbolo Aquático" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="w-full md:w-1/2 space-y-4">
+            <h2 class="text-3xl md:text-4xl font-black text-verde-contraste">A Vitória-Régia</h2>
+            <div class="h-2 w-24 bg-verde-contraste rounded-full"></div>
+            <p class="text-base md:text-lg font-medium leading-relaxed">
+              Símbolo da flora amazônica, a <em>Victoria amazonica</em> vive nas águas calmas das Matas de Igapó. Suas folhas circulares gigantescas flutuam sobre a água e possuem bordas dobradas para cima, capazes de suportar até dezenas de quilos sem afundar.
+            </p>
+            <p class="text-sm md:text-base font-semibold">
+              Suas flores deslumbrantes abrem-se ao anoitecer, mudando de cor do branco para o rosa à medida que são polinizadas por besouros nativos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-verde-fundo p-8 md:p-12 rounded-3xl border-4 border-verde-contraste shadow-xl">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <div class="w-full md:w-1/2 flex justify-center">
+            <div class="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-8 border-verde-contraste shadow-2xl">
+              <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=800&auto=format&fit=crop" alt="As Árvores Gigantes" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="w-full md:w-1/2 space-y-4">
+            <h2 class="text-3xl md:text-4xl font-black text-verde-contraste">Gigantes da Floresta</h2>
+            <div class="h-2 w-24 bg-verde-contraste rounded-full"></div>
+            <p class="text-base md:text-lg font-medium leading-relaxed">
+              Na Mata de Terra Firme encontram-se as maiores árvores do domínio, tais como a <strong>Castanheira-do-Pará</strong> e a <strong>Sumaúma</strong>. Estas árvores podem ultrapassar 50 metros de altura, forming o estrato emergente que sobressai no dossel florestal.
+            </p>
+            <p class="text-sm md:text-base font-semibold">
+              As raízes sapopemas da Sumaúma funcionam como enormes contrafortes naturais que garantem a sustentação do gigante em solos relativamente rasos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer>
+        <div style="display: block; margin: auto; padding: 1%;">
+            <a href="index.html"><p>Ir para o início - Feito por <b>Yago+Aro</b></p></a>
+        </div>
+    </footer>
+
+</body>
+</html>
