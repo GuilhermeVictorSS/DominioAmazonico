@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domínio Amazônico | Painel de Gráficos e Dados Geográficos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        amazon: {
+                            900: '#091c13',
+                            800: '#0f2d1e',
+                            700: '#153e2a',
+                            600: '#1b5237',
+                            500: '#226b48',
+                            emerald: '#10b981',
+                            gold: '#d97706',
+                            accent: '#34d399',
+                            sand: '#f59e0b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #06110c;
+            color: #ecfdf5;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+		.glass-card {
+		/* Fundo 100% opaco sem desfoque */
+			background: linear-gradient(145deg, rgba(15, 45, 30, 1), rgba(9, 28, 19, 1));
+			border: 1px solid rgba(52, 211, 153, 0.15);
+			box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+		}
+        .glass-card:hover {
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #06110c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #153e2a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #226b48;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+<!-- Navbar / Header -->
+<header class="w-full border-b border-amazon-500/20 bg-amazon-900 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amazon-emerald to-amazon-600 flex items-center justify-center text-amazon-900 font-extrabold text-xl shadow-lg shadow-amazon-emerald/20">
+                <i class="fa-solid fa-tree"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                    Domínio Morfoclimático Amazônico
+                </h1>
+                <p class="text-xs sm:text-sm text-amazon-accent/80 font-medium">Painel Analítico Integrado & Dashboards Geográficos</p>
+            </div>
+        </div>
+
+        <!-- Interactivity Filter Pill -->
+        <div class="flex flex-wrap items-center gap-2 bg-amazon-800/80 p-1.5 rounded-xl border border-amazon-500/20">
+            <button id="btn-all" onclick="filterCategory('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amazon-emerald text-amazon-900 shadow">
+                <i class="fa-solid fa-border-all mr-1"></i> Todos os Gráficos
+            </button>
+            <button id="btn-hydro" onclick="filterCategory('hydro')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-water mr-1"></i> 1. Hidrografia
+            </button>
+            <button id="btn-temp" onclick="filterCategory('temp')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-temperature-high mr-1"></i> 2. Temperatura
+            </button>
+            <button id="btn-deforest" onclick="filterCategory('deforest')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-tree-city mr-1"></i> 3. Desmatamento
+            </button>
+            <button id="btn-protected" onclick="filterCategory('protected')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-shield-halved mr-1"></i> 4. Áreas Protegidas
+            </button>
+            <button id="btn-veg" onclick="filterCategory('veg')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-leaf mr-1"></i> 5. Vegetação
+            </button>
+            <button id="btn-fire" onclick="filterCategory('fire')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-fire mr-1"></i> 6. Queimadas
+            </button>
+            <button id="btn-land" onclick="filterCategory('land')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all">
+                <i class="fa-solid fa-chart-pie mr-1"></i> 7. Uso do Solo
+            </button>
+        </div>
+    </div>
+</header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow space-y-8">
+
+        <!-- KPI Metrics Grid Header -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amazon-accent/70">Área Nuclear</span>
+                    <i class="fa-solid fa-map-location-dot text-amazon-emerald text-lg"></i>
+                </div>
+                <div class="mt-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-white">~5,0 Mi</span>
+                    <span class="text-xs text-gray-400 block mt-0.5">km² no território brasileiro (~60%)</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amazon-accent/70">Precipitação Média</span>
+                    <i class="fa-solid fa-cloud-rain text-cyan-400 text-lg"></i>
+                </div>
+                <div class="mt-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-white">2.200 mm</span>
+                    <span class="text-xs text-gray-400 block mt-0.5">Média anual acumulada</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amazon-accent/70">Áreas Protegidas</span>
+                    <i class="fa-solid fa-shield-cat text-amber-400 text-lg"></i>
+                </div>
+                <div class="mt-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-white">46.5%</span>
+                    <span class="text-xs text-gray-400 block mt-0.5">Terras Indígenas + UCs</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amazon-accent/70">Vazão Hidrográfica</span>
+                    <i class="fa-solid fa-water text-blue-400 text-lg"></i>
+                </div>
+                <div class="mt-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-white">209.000</span>
+                    <span class="text-xs text-gray-400 block mt-0.5">m³/s na foz do Rio Amazonas</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 1: HIDROGRAFIA -->
+        <section class="space-y-6 category-block cat-hydro">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-water text-blue-400 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">1. Hidrografia Amazônica</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Vazão dos Rios -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-align-left text-blue-400 mr-2"></i>Vazão Média dos Principais Rios (m³/s)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Volume de água lançado pelos maiores afluentes da bacia (ANA)</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartVazaoRios"></canvas>
+                    </div>
+                </div>
+                <!-- Variação do Nível dos Rios -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-arrow-up-right-dots text-cyan-400 mr-2"></i>Variação Sazonal do Nível dos Rios (Metros)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Cota hídrica anual em Manaus (Rio Negro / Solimões)</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartNivelRios"></canvas>
+                    </div>
+                </div>
+                <!-- Distribuição das Sub-Bacias -->
+                <div class="chart-box lg:col-span-12 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-chart-pie text-amazon-emerald mr-2"></i>Distribuição de Área das Sub-Bacias Hidrográficas (%)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Proporção territorial das bacias formadoras da Amazônia Legal</p>
+                    <div class="relative flex-grow min-h-[260px]">
+                        <canvas id="chartBacias"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 2: TEMPERATURA -->
+        <section class="space-y-6 category-block cat-temp">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-temperature-high text-amber-400 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">2. Temperatura & Variação Térmica</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Variação Mensal de Temperatura -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-chart-line text-amber-400 mr-2"></i>Variação Térmica Mensal Médica (°C)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Temperaturas Máximas, Médias e Mínimas ao longo do ano</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartTempMensal"></canvas>
+                    </div>
+                </div>
+                <!-- Comparação Térmica entre Regiões -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-map text-amazon-sand mr-2"></i>Comparação Térmica entre Sub-Regiões (°C)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Amazônia Ocidental, Oriental, Sul e Guianas</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartTempRegioes"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 3: DESMATAMENTO -->
+        <section class="space-y-6 category-block cat-deforest">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-tree-city text-rose-400 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">3. Desmatamento (PRODES / INPE)</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Evolução Histórica -->
+                <div class="chart-box lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-chart-area text-rose-400 mr-2"></i>Área Desmatada por Ano (km²) - 2012 a 2024</h3>
+                    <p class="text-xs text-gray-400 mb-4">Taxa oficial do sistema PRODES/INPE na Amazônia Legal</p>
+                    <div class="relative flex-grow min-h-[290px]">
+                        <canvas id="chartDesmatHistorico"></canvas>
+                    </div>
+                </div>
+                <!-- Comparação entre Estados -->
+                <div class="chart-box lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-flag text-rose-300 mr-2"></i>Desmatamento por Estado (km² / Ano)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Participação dos estados da Amazônia Legal no total acumulado recente</p>
+                    <div class="relative flex-grow min-h-[290px]">
+                        <canvas id="chartDesmatEstados"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 4: ÁREAS PROTEGIDAS -->
+        <section class="space-y-6 category-block cat-protected">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-shield-halved text-emerald-400 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">4. Áreas Protegidas (TI & UCs)</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Protegidas vs Não Protegidas -->
+                <div class="chart-box lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-pie-chart text-emerald-400 mr-2"></i>Proporção de Áreas Protegidas (%)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Território total vs Áreas sob proteção ambiental/indígena</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartProtecaoProp"></canvas>
+                    </div>
+                </div>
+                <!-- Categorias de Proteção -->
+                <div class="chart-box lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-layer-group text-amazon-accent mr-2"></i>Divisão por Categorias de Proteção (Milhões de ha)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Terras Indígenas, UCs de Proteção Integral e UCs de Uso Sustentável</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartProtecaoCat"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 5: VEGETAÇÃO -->
+        <section class="space-y-6 category-block cat-veg">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-leaf text-amazon-emerald text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">5. Vegetação & Regeneração Florestal</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cobertura, Perda e Regeneração -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-seedling text-emerald-400 mr-2"></i>Estado da Cobertura Vegetal (Milhões de ha)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Floresta Primária, Floresta Secundária (Regeneração) e Degradação</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartStatusVeg"></canvas>
+                    </div>
+                </div>
+                <!-- Estratificação da Vegetação -->
+                <div class="chart-box lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-tree text-amazon-accent mr-2"></i>Estrutura dos Estratos Vegetais (Ab'Sáber)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Terra Firme, Várzea e Igapó</p>
+                    <div class="relative flex-grow min-h-[280px]">
+                        <canvas id="chartEstratoVeg"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 6: QUEIMADAS -->
+        <section class="space-y-6 category-block cat-fire">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-fire text-amber-500 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">6. Queimadas & Focos de Calor</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Focos por Ano -->
+                <div class="chart-box lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-fire-flame-curved text-amber-500 mr-2"></i>Focos de Calor Detectados por Ano (INPE Satélites)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Registro histórico de focos de incêndio (2015 - 2024)</p>
+                    <div class="relative flex-grow min-h-[290px]">
+                        <canvas id="chartQueimadasAno"></canvas>
+                    </div>
+                </div>
+                <!-- Distribuição por Estado -->
+                <div class="chart-box lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-map-pin text-orange-400 mr-2"></i>Distribuição dos Incêndios por Estado (%)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Concentração espacial de queimadas registradas</p>
+                    <div class="relative flex-grow min-h-[290px]">
+                        <canvas id="chartQueimadasEstado"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIA 7: USO DO SOLO -->
+        <section class="space-y-6 category-block cat-land">
+            <div class="flex items-center gap-3 border-b border-amazon-500/20 pb-2">
+                <i class="fa-solid fa-chart-pie text-cyan-400 text-xl"></i>
+                <h2 class="text-xl font-extrabold text-white">7. Uso e Ocupação do Solo (MapBiomas)</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Uso Geral do Solo -->
+                <div class="chart-box lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-vector-square text-cyan-400 mr-2"></i>Classes de Uso do Solo (%)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Floresta Nativa, Pastagem, Agricultura, Corpos d'Água e Outros</p>
+                    <div class="relative flex-grow min-h-[300px]">
+                        <canvas id="chartUsoSolo"></canvas>
+                    </div>
+                </div>
+                <!-- Expansão da Agricultura e Agropecuária -->
+                <div class="chart-box lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-wheat-awn text-amazon-sand mr-2"></i>Composição Agropecuária (Área em Mi ha)</h3>
+                    <p class="text-xs text-gray-400 mb-4">Proporção entre Pastagens e Cultivos Agrícolas (Soja/Milho)</p>
+                    <div class="relative flex-grow min-h-[300px]">
+                        <canvas id="chartAgropec"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer com Fontes e Créditos -->
+    <footer class="w-full bg-amazon-900 border-t border-amazon-500/20 mt-12 py-8 text-sm text-gray-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-amazon-500/10">
+                
+                <!-- Coluna 1: Sobre o Domínio -->
+                <div>
+                    <h3 class="text-white font-bold text-base mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-earth-americas text-amazon-emerald"></i>
+                        Domínio Morfoclimático Amazônico
+                    </h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Caracterizado por terras baixas florestadas, clima equatorial superúmido e a maior bacia hidrográfica do planeta. Conceituado por Aziz Ab'Sáber para integrar clima, relevo, hidrografia, vegetação e solos.
+                    </p>
+                </div>
+
+                <!-- Coluna 2: Fontes de Dados -->
+                <div>
+                    <h3 class="text-white font-bold text-base mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-database text-amazon-emerald"></i>
+                        Fontes dos Dados Estatísticos
+                    </h3>
+                    <ul class="text-xs space-y-2">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-amazon-accent text-[10px]"></i>
+                            <span><strong>INPE (PRODES / BDQueimadas):</strong> Desmatamento e focos de calor.</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-amazon-accent text-[10px]"></i>
+                            <span><strong>MapBiomas Amazônia:</strong> Séries históricas de Uso e Ocupação do Solo.</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-amazon-accent text-[10px]"></i>
+                            <span><strong>IBGE & ANA:</strong> Geoclimatologia e vazões da Bacia Hidrográfica.</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-amazon-accent text-[10px]"></i>
+                            <span><strong>ISA / FUNAI / ICMBio / Iamazon:</strong> Áreas Protegidas e UCs.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Coluna 3: Créditos e Licença -->
+                <div>
+                    <h3 class="text-white font-bold text-base mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-amazon-emerald"></i>
+                        Créditos de Desenvolvimento
+                    </h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-3">
+                        Painel 100% focado em gráficos inteiramente desenvolvido em HTML5, Tailwind CSS e Chart.js para visualização científica de dados morfoclimáticos.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-amazon-800 rounded-lg text-xs font-semibold text-amazon-accent border border-amazon-500/20">
+                        <i class="fa-solid fa-copyright mr-1"></i> Domínio Amazônico Dashboard
+                    </span>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-4">
+                <p>&copy; TRADA TRADA PIGUEL PIANCUS OBMEP SKIBIDI - Feito por Lucas Oliveira Santos!</p>
+                <div class="flex space-x-4">
+                    <span class="hover:text-amazon-accent transition-colors"><i class="fa-solid fa-shield-halved mr-1"></i> Dados Abertos</span>
+                    <span class="hover:text-amazon-accent transition-colors"><i class="fa-solid fa-leaf mr-1"></i> Preservação Florestal</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chart Configuration Script -->
+    <script>
+        // Global Chart Defaults for Dark Amazonian Theme
+        Chart.defaults.color = '#9ca3af';
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.boxWidth = 8;
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(9, 28, 19, 0.95)';
+        Chart.defaults.plugins.tooltip.titleColor = '#34d399';
+        Chart.defaults.plugins.tooltip.borderColor = 'rgba(52, 211, 153, 0.3)';
+        Chart.defaults.plugins.tooltip.borderWidth = 1;
+
+        // Interactive Category Filtering Logic
+        function filterCategory(cat) {
+            const btns = ['all', 'hydro', 'temp', 'deforest', 'protected', 'veg', 'fire', 'land'];
+            btns.forEach(id => {
+                const btn = document.getElementById(`btn-${id}`);
+                if (btn) {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white hover:bg-amazon-700/50 transition-all";
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-${cat}`);
+            if (activeBtn) {
+                activeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amazon-emerald text-amazon-900 shadow";
+            }
+
+            const blocks = document.querySelectorAll('.category-block');
+            blocks.forEach(block => {
+                if (cat === 'all' || block.classList.contains(`cat-${cat}`)) {
+                    block.style.display = 'block';
+                } else {
+                    block.style.display = 'none';
+                }
+            });
+        }
+
+        window.onload = function () {
+            
+            // ==================== 1. HIDROGRAFIA ====================
+            // 1.1 Vazão dos Rios
+            new Chart(document.getElementById('chartVazaoRios').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Rio Amazonas', 'Rio Madeira', 'Rio Negro', 'Rio Tapajós', 'Rio Xingu', 'Rio Purus'],
+                    datasets: [{
+                        label: 'Vazão Média (m³/s)',
+                        data: [209000, 31200, 28400, 13500, 9700, 8400],
+                        backgroundColor: ['#0284c7', '#0ea5e9', '#38bdf8', '#7dd3fc', '#a5f3fc', '#cffafe'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => (v/1000) + 'k m³/s' } }
+                    }
+                }
+            });
+
+            // 1.2 Nível dos Rios (Sazonalidade)
+            new Chart(document.getElementById('chartNivelRios').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Cota de Cheia/Seca (Metros)',
+                        data: [22.4, 24.8, 26.5, 28.2, 29.4, 29.8, 28.6, 25.4, 20.2, 16.5, 17.8, 20.1],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + ' m' } }
+                    }
+                }
+            });
+
+            // 1.3 Sub-Bacias
+            new Chart(document.getElementById('chartBacias').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Bacia do Solimões/Amazonas', 'Bacia do Madeira', 'Bacia do Negro', 'Bacia do Tapajós', 'Bacia do Xingu', 'Outras'],
+                    datasets: [{
+                        label: '% da Área da Bacia Amazônica',
+                        data: [32.5, 23.0, 14.5, 12.0, 9.5, 8.5],
+                        backgroundColor: '#10b981',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + '%' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // ==================== 2. TEMPERATURA ====================
+            // 2.1 Variação Mensal
+            new Chart(document.getElementById('chartTempMensal').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [
+                        { label: 'Máxima Média (°C)', data: [31.2, 30.8, 31.0, 31.5, 31.8, 32.2, 33.1, 34.0, 34.5, 33.8, 32.8, 31.9], borderColor: '#f43f5e', tension: 0.3 },
+                        { label: 'Média Geral (°C)', data: [26.2, 26.0, 26.3, 26.7, 27.0, 27.2, 27.5, 28.1, 28.6, 28.2, 27.6, 26.8], borderColor: '#f59e0b', tension: 0.3 },
+                        { label: 'Mínima Média (°C)', data: [22.5, 22.4, 22.5, 22.8, 23.0, 22.8, 22.6, 22.9, 23.4, 23.5, 23.2, 22.8], borderColor: '#10b981', tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { min: 18, max: 38, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + '°C' } }
+                    }
+                }
+            });
+
+            // 2.2 Comparação entre Regiões
+            new Chart(document.getElementById('chartTempRegioes').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Amazônia Ocidental', 'Amazônia Oriental', 'Amazônia Sul (Transição)', 'Planalto das Guianas'],
+                    datasets: [{
+                        label: 'Temperatura Média Anual (°C)',
+                        data: [25.8, 27.2, 28.1, 24.9],
+                        backgroundColor: ['#34d399', '#f59e0b', '#f43f5e', '#06b6d4'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { min: 20, max: 32, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + '°C' } }
+                    }
+                }
+            });
+
+            // ==================== 3. DESMATAMENTO ====================
+            // 3.1 Evolução Histórica PRODES
+            new Chart(document.getElementById('chartDesmatHistorico').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['2012', '2014', '2016', '2018', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Desmatamento (km²/ano)',
+                        data: [4571, 5012, 7893, 7536, 10851, 13038, 11594, 9001, 6288],
+                        borderColor: '#f43f5e',
+                        backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v.toLocaleString() + ' km²' } }
+                    }
+                }
+            });
+
+            // 3.2 Desmatamento por Estado
+            new Chart(document.getElementById('chartDesmatEstados').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Pará (PA)', 'Mato Grosso (MT)', 'Amazonas (AM)', 'Rondônia (RO)', 'Maranhão (MA)', 'Outros'],
+                    datasets: [{
+                        label: 'Área Desmatada Recente (km²)',
+                        data: [3250, 2100, 1550, 1100, 650, 350],
+                        backgroundColor: '#e11d48',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // ==================== 4. ÁREAS PROTEGIDAS ====================
+            // 4.1 Proporção de Áreas Protegidas
+            new Chart(document.getElementById('chartProtecaoProp').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Terras Indígenas (TI)', 'Unidades de Conservação (UC)', 'Áreas Não Protegidas / Privadas'],
+                    datasets: [{
+                        data: [23.2, 23.3, 53.5],
+                        backgroundColor: ['#10b981', '#059669', '#374151'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // 4.2 Categorias de Áreas Protegidas
+            new Chart(document.getElementById('chartProtecaoCat').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Terras Indígenas (TI)', 'UC Uso Sustentável (Estadual)', 'UC Uso Sustentável (Federal)', 'UC Proteção Integral (Federal)', 'UC Proteção Integral (Estadual)'],
+                    datasets: [{
+                        label: 'Extensão (Milhões de Hectares)',
+                        data: [116.5, 62.4, 54.1, 38.2, 19.8],
+                        backgroundColor: '#34d399',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + ' Mi ha' } }
+                    }
+                }
+            });
+
+            // ==================== 5. VEGETAÇÃO ====================
+            // 5.1 Status da Cobertura Vegetal
+            new Chart(document.getElementById('chartStatusVeg').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Floresta Primária Preservada', 'Áreas Desmatadas/Convertidas', 'Vegetação Secundária (Regeneração)', 'Floresta Degradada (Fogo/Madeira)'],
+                    datasets: [{
+                        label: 'Área (Milhões de Hectares)',
+                        data: [330.5, 78.2, 22.4, 18.6],
+                        backgroundColor: ['#059669', '#ef4444', '#10b981', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + ' Mi ha' } }
+                    }
+                }
+            });
+
+            // 5.2 Estratos Vegetais (Ab'Sáber)
+            new Chart(document.getElementById('chartEstratoVeg').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mata de Terra Firme', 'Mata de Várzea', 'Mata de Igapó'],
+                    datasets: [{
+                        data: [84.5, 10.5, 5.0],
+                        backgroundColor: ['#047857', '#34d399', '#0284c7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // ==================== 6. QUEIMADAS ====================
+            // 6.1 Focos por Ano
+            new Chart(document.getElementById('chartQueimadasAno').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Focos de Calor Detectados',
+                        data: [87320, 107210, 68340, 89170, 103120, 75230, 114820, 98640, 122450],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => (v/1000) + 'k' } }
+                    }
+                }
+            });
+
+            // 6.2 Distribuição por Estado
+            new Chart(document.getElementById('chartQueimadasEstado').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Pará', 'Mato Grosso', 'Amazonas', 'Rondônia', 'Maranhão', 'Outros'],
+                    datasets: [{
+                        data: [31.5, 26.8, 18.2, 11.4, 7.1, 5.0],
+                        backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#6b7280'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // ==================== 7. USO DO SOLO ====================
+            // 7.1 Uso Geral do Solo
+            new Chart(document.getElementById('chartUsoSolo').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Formação Florestal Nativa', 'Pastagem', 'Mosaico Agricultura/Pastagem', 'Corpos d\'Água', 'Lavouras Temporárias (Soja/Milho)', 'Infraestrutura / Mineração'],
+                    datasets: [{
+                        label: '% do Território do Domínio',
+                        data: [78.5, 14.2, 3.1, 2.4, 1.4, 0.4],
+                        backgroundColor: ['#059669', '#d97706', '#b45309', '#0284c7', '#f59e0b', '#6b7280'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v + '%' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 7.2 Composição Agropecuária
+            new Chart(document.getElementById('chartAgropec').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pastagem Consolidada', 'Agricultura de Grãos (Soja/Milho)', 'Outros Cultivos'],
+                    datasets: [{
+                        data: [57.8, 6.2, 1.5],
+                        backgroundColor: ['#d97706', '#f59e0b', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+        };
+    </script>
+</body>
+</html>
